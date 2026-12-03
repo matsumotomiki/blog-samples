@@ -1,0 +1,32 @@
+name: addnode
+x-ch: &ch
+  image: clickhouse/clickhouse-server:26.8
+  volumes:
+    - ./config:/etc/clickhouse-server/config.d
+  depends_on: [keeper]
+services:
+  keeper:
+    image: clickhouse/clickhouse-keeper:26.8
+    hostname: keeper
+    volumes:
+      - ./keeper/keeper.xml:/etc/clickhouse-keeper/keeper_config.xml
+  ch1:
+    <<: *ch
+    hostname: ch1
+    environment: { SHARD: "01", REPLICA: ch1, CLICKHOUSE_SKIP_USER_SETUP: "1" }
+  ch2:
+    <<: *ch
+    hostname: ch2
+    environment: { SHARD: "01", REPLICA: ch2, CLICKHOUSE_SKIP_USER_SETUP: "1" }
+  # 3台目。同じシャードのレプリカとして、あとから足す
+  ch3:
+    <<: *ch
+    hostname: ch3
+    environment: { SHARD: "01", REPLICA: ch3, CLICKHOUSE_SKIP_USER_SETUP: "1" }
+    profiles: [later]
+  # 4台目。2つ目のシャードとして、あとから足す
+  ch4:
+    <<: *ch
+    hostname: ch4
+    environment: { SHARD: "02", REPLICA: ch4, CLICKHOUSE_SKIP_USER_SETUP: "1" }
+    profiles: [later]
