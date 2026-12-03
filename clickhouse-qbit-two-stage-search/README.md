@@ -1,0 +1,14 @@
+# ClickHouse の QBit で粗く絞って並べ直す
+
+ClickHouse の QBit 型で、少ないビット数で候補を絞ってから元の精度で並べ直す 2 段階の検索を試したときの SQL と図です。
+日本語 Wikipedia の文章（MIRACL 日本語版の 100 万件と 200 万件）を使い、ClickHouse Cloud 26.8 で測りました。
+
+![読むビット数ごとの応答時間と一致率](docs/qbit-bits.png)
+
+## ファイル
+
+| ファイル | 内容 |
+|---|---|
+| `table.sql` | 検証に使ったテーブルの定義 |
+| `two-stage.sql` | QBit の 4 ビットで絞って並べ直す検索 |
+| `int8-two-stage.sql` | Int8 の QBit の 2 ビットで絞って並べ直す検索 |
