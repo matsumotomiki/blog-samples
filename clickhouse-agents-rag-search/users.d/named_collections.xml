@@ -1,0 +1,10 @@
+<clickhouse>
+    <!-- Let the default user create and read named collections with SQL (they hold the provider credentials). -->
+    <users>
+        <default>
+            <named_collection_control>1</named_collection_control>
+            <show_named_collections>1</show_named_collections>
+            <show_named_collections_secrets>0</show_named_collections_secrets>
+        </default>
+    </users>
+</clickhouse>

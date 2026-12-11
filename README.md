@@ -10,3 +10,4 @@
 | [clickhouse-cloud-access-control](clickhouse-cloud-access-control/) | ClickHouse Cloud のユーザ管理とデータへのアクセスをロールで絞る |
 | [clickhouse-agent-dbt-context](clickhouse-agent-dbt-context/) | dbt の説明文から、データ分析エージェントに渡すコンテキストを作る |
 | [prometheus-to-clickhouse-cloud](prometheus-to-clickhouse-cloud/) | Prometheus から ClickHouse Cloud へ移行して、同じ PromQL の結果を比べる |
+| [clickhouse-agents-rag-search](clickhouse-agents-rag-search/) | エージェントに ClickHouse のデータを RAG 検索させる 3 つの方法を試す |

@@ -1,0 +1,21 @@
+# Local test bed: can an agent do RAG retrieval over data in ClickHouse?
+# The embedding model runs natively on the host (OpenAI-compatible API on :8089):
+#   uv run --with fastembed python embed_server.py
+name: agent-rag
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./users.d/named_collections.xml:/etc/clickhouse-server/users.d/named_collections.xml
+      - ./users.d/ai_functions.xml:/etc/clickhouse-server/users.d/ai_functions.xml
+      - ./sql:/sql
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "18125:8123"
+    ulimits:
+      nofile: 262144

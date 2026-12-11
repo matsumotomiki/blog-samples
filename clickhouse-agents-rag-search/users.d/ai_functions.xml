@@ -1,0 +1,10 @@
+<clickhouse>
+    <profiles>
+        <default>
+            <!-- The local embedding server speaks plain HTTP; a real provider would be https. -->
+            <ai_function_allow_insecure_endpoint>1</ai_function_allow_insecure_endpoint>
+            <!-- Named collection used by aiEmbed / aiSimilarity when no 'credentials' key is passed. -->
+            <ai_function_embedding_default_credentials>local_embed</ai_function_embedding_default_credentials>
+        </default>
+    </profiles>
+</clickhouse>
