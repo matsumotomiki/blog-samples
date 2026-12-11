@@ -9,6 +9,8 @@ ClickHouse の QBit 型で、少ないビット数で候補を絞ってから元
 
 | ファイル | 内容 |
 |---|---|
+| `embed_miracl.py` | MIRACL 日本語版の文章を ruri-v3 で埋め込み、2 万件ごとに Parquet へ書き出す |
+| `load_shards.sh` | 書き出された Parquet を、できた順に ClickHouse Cloud へ投入する |
 | `table.sql` | 検証に使ったテーブルの定義 |
 | `two-stage.sql` | QBit の 4 ビットで絞って並べ直す検索 |
 | `int8-two-stage.sql` | Int8 の QBit の 2 ビットで絞って並べ直す検索 |
