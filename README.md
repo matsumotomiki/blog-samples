@@ -8,3 +8,4 @@
 | [clickhouse-add-node-database](clickhouse-add-node-database/) | ClickHouse にノードを追加してもデータベースが作られないことを確かめる |
 | [clickhouse-qbit-two-stage-search](clickhouse-qbit-two-stage-search/) | ClickHouse の QBit で粗く絞って並べ直す検索を試す |
 | [clickhouse-cloud-access-control](clickhouse-cloud-access-control/) | ClickHouse Cloud のユーザ管理とデータへのアクセスをロールで絞る |
+| [clickhouse-agent-dbt-context](clickhouse-agent-dbt-context/) | dbt の説明文から、データ分析エージェントに渡すコンテキストを作る |

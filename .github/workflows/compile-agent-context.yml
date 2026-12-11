@@ -1,0 +1,59 @@
+name: Compile agent context
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'clickhouse-agent-dbt-context/**'
+      - '.github/workflows/compile-agent-context.yml'
+  pull_request:
+    paths:
+      - 'clickhouse-agent-dbt-context/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: clickhouse-agent-dbt-context
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: .
+      # dbt parse はデータベースに接続しないので、接続先は仮の値でよい
+      DBT_CH_HOST: stub.example.com
+      DBT_CH_USER: stub
+      DBT_CH_PASSWORD: stub
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: clickhouse-agent-dbt-context/requirements.txt
+
+      - name: Install dbt
+        run: pip install -q -r requirements.txt
+
+      - name: Parse dbt project
+        working-directory: clickhouse-agent-dbt-context/dbt
+        run: dbt parse
+
+      - name: Check skills and documentation
+        run: pytest agent/tests -v
+
+      - name: Compile agent context
+        run: |
+          python agent/scripts/compile_context.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload agent build
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-build
+          path: clickhouse-agent-dbt-context/agent/build
+          retention-days: 90
+          if-no-files-found: error

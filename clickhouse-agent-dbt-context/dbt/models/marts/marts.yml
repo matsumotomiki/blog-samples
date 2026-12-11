@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: daily_sales
+    description: >-
+      日別、顧客区分別の売上。1 行が 1 日 × 1 顧客区分。完了した注文だけを集計済みで、
+      日付は日本時間。売上の質問はまずこのテーブルを使う。
+    meta:
+      agent_access: true
+      type: mart
+      granularity: 1 行 = 1 日 × 1 顧客区分
+      entity: 注文
+      glossary: [売上]
+    columns:
+      - name: order_date
+        description: 注文日（日本時間）。
+      - name: customer__segment
+        description: 顧客区分。Enterprise、Commercial、SMB のいずれか。
+      - name: order_count
+        description: 完了した注文の件数。
+      - name: buyer_count
+        description: >-
+          その日、その顧客区分で注文を完了した顧客の数。日や区分をまたいで足すと
+          同じ顧客を重複して数えるので、期間の購入者数は fct_order から数え直す。
+      - name: net_sales_jpy
+        description: 売上（円、税抜）。完了した注文の金額の合計。
+
+  - name: sales_summary_old
+    description: 旧レポート用の日別集計。取消と返品を含む。新しい分析には使わない。
+    meta:
+      agent_access: true
+      legacy: true
+      granularity: 1 行 = 1 日
+    columns:
+      - name: order_date
+        description: 注文日（UTC）。
+      - name: orders
+        description: 注文の件数。取消と返品を含む。
+      - name: sales
+        description: 注文金額の合計。取消と返品を含むので、売上の定義と合わない。

@@ -1,0 +1,36 @@
+name: shop
+version: "1.0.0"
+profile: shop
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+target-path: target
+clean-targets: ["target", "dbt_packages"]
+
+seeds:
+  shop:
+    +schema: raw
+    raw_customers:
+      +column_types:
+        created_at: DateTime
+        is_deleted: UInt8
+    raw_orders:
+      +column_types:
+        ordered_at: DateTime
+        amount_jpy: Int64
+
+models:
+  shop:
+    # テーブルと列の説明を、ClickHouse のコメントとしても書き込む
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+    dds:
+      +schema: dds
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table

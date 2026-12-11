@@ -1,0 +1,8 @@
+.venv/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+agent/build/
+__pycache__/
+.pytest_cache/
+.user.yml

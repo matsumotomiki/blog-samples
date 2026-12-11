@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: dim_customer_current
+    description: >-
+      顧客の現在の状態。1 行が 1 顧客。退会した顧客も残っているので、
+      現在の顧客を数えるときは customer__is_deleted = 0 で絞る。
+    meta:
+      agent_access: true
+      type: scd1
+      granularity: 1 行 = 1 顧客
+      entity: 顧客
+    columns:
+      - name: customer__key
+        description: 顧客のサロゲートキー。他のテーブルとの結合に使う。
+      - name: customer__id
+        description: 販売システムの顧客 ID。結合には使わず、表示と検索に使う。
+      - name: customer__company_name
+        description: 会社名。
+      - name: customer__segment
+        description: 顧客区分。Enterprise、Commercial、SMB のいずれか。
+      - name: customer__country
+        description: 国コード（ISO 3166-1 の 2 文字）。JP、US、DE、SG のいずれか。
+      - name: customer__created_at
+        description: 顧客として登録された日時（UTC）。
+      - name: customer__is_deleted
+        description: 退会済みなら 1。現在の顧客を数えるときは 0 で絞る。
+
+  - name: fct_order
+    description: >-
+      注文の事実テーブル。1 行が 1 注文。取消と返品の注文も含むので、
+      売上を出すときは order__status = 'completed' で絞る。
+    meta:
+      agent_access: true
+      type: fact
+      granularity: 1 行 = 1 注文
+      entity: 注文
+      glossary: [売上, 購入者数]
+    columns:
+      - name: order__id
+        description: 注文 ID。
+      - name: order__customer_key
+        description: 顧客のサロゲートキー。dim_customer_current.customer__key と結合する。
+      - name: order__ordered_at
+        description: 注文日時（UTC）。日本時間の日付で集計するときは Asia/Tokyo に変換する。
+      - name: order__status
+        description: 注文の状態。completed（完了）、cancelled（取消）、returned（返品）のいずれか。
+      - name: order__amount_jpy
+        description: 注文金額（円、税抜）。取消と返品の注文にも元の金額が入っている。

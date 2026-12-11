@@ -1,0 +1,14 @@
+# 業務用語とエンティティの定義。テーブル名や列名は書かない。
+# どのテーブルがどの用語に答えるかは、dbt モデルの meta.glossary / meta.entity に書く。
+glossary:
+  - name: 売上
+    description: 完了した注文の金額の合計（円、税抜）。取消と返品の注文は含めない。
+    skill: shop-sales-reporting
+  - name: 購入者数
+    description: 期間内に 1 件以上の注文を完了した顧客の数。同じ顧客は 1 人と数える。
+
+entities:
+  - name: 顧客
+    description: 商品を購入する会社。退会しても記録は残る。
+  - name: 注文
+    description: 顧客からの 1 回の購入。完了、取消、返品のいずれかの状態を持つ。
