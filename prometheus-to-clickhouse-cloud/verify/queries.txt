@@ -1,0 +1,64 @@
+# One PromQL query per line. Lines starting with # are section titles / comments.
+
+# selectors
+up
+http_requests_total{path="/api/checkout", status=~"5.."}
+http_requests_in_flight offset 2m
+count by (job) ({__name__=~"http_.+"})
+
+# rate / increase
+sum by (path) (rate(http_requests_total[1m]))
+sum by (path) (irate(http_requests_total[1m]))
+sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
+topk(2, sum by (product) (increase(orders_total[5m])))
+sum by (product) (increase(order_revenue_yen_total[5m])) / on(product) sum by (product) (increase(orders_total[5m]))
+resets(http_requests_total[5m])
+
+# histograms
+histogram_quantile(0.95, sum by (le, path) (rate(http_request_duration_seconds_bucket[5m])))
+histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))
+sum by (path) (rate(http_request_duration_seconds_sum[5m])) / sum by (path) (rate(http_request_duration_seconds_count[5m]))
+
+# gauges / *_over_time
+avg_over_time(job_queue_length[5m])
+max_over_time(job_queue_length[5m]) - min_over_time(job_queue_length[5m])
+quantile_over_time(0.9, job_queue_length[5m])
+stddev_over_time(job_queue_length[5m])
+deriv(job_queue_length[5m])
+predict_linear(job_queue_length[5m], 600)
+changes(job_queue_length[1m])
+delta(job_queue_length[5m])
+
+# aggregations
+quantile(0.5, rate(http_requests_total[5m]))
+stddev by (path) (rate(http_requests_total[5m]))
+count_values("len", job_queue_length)
+bottomk(1, sum by (path) (rate(http_requests_total[5m])))
+sum without (status, method) (rate(http_requests_total[5m]))
+
+# binary operators / vector matching
+process_resident_memory_bytes / 1024 / 1024
+sum(rate(http_requests_total[5m])) > bool 10
+sum by (path) (rate(http_requests_total[5m])) > 2
+sum by (instance, path) (rate(http_requests_total[5m])) * on(instance) group_left(version) python_info
+up{job="shop"} and on(instance) http_requests_in_flight
+up unless on(job) up{job="shop"}
+
+# subqueries / modifiers
+max_over_time(sum(rate(http_requests_total[1m]))[5m:30s])
+rate(http_requests_total[1m] offset 1m)
+
+# functions
+label_replace(up, "host", "$1", "instance", "(.*):.*")
+label_join(up, "target", "/", "job", "instance")
+time() - process_start_time_seconds
+scalar(sum(http_requests_in_flight)) + vector(1)
+absent(nonexistent_metric)
+clamp_max(job_queue_length, 10)
+round(sum by (path) (rate(http_requests_total[5m])), 0.1)
+timestamp(up)
+
+# not in the documented support list — expected to differ or fail
+sort_desc(sum by (path) (rate(http_requests_total[5m])))
+double_exponential_smoothing(job_queue_length[5m], 0.5, 0.5)
+histogram_fraction(0, 0.1, rate(http_request_duration_seconds_bucket[5m]))

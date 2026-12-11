@@ -9,3 +9,4 @@
 | [clickhouse-qbit-two-stage-search](clickhouse-qbit-two-stage-search/) | ClickHouse の QBit で粗く絞って並べ直す検索を試す |
 | [clickhouse-cloud-access-control](clickhouse-cloud-access-control/) | ClickHouse Cloud のユーザ管理とデータへのアクセスをロールで絞る |
 | [clickhouse-agent-dbt-context](clickhouse-agent-dbt-context/) | dbt の説明文から、データ分析エージェントに渡すコンテキストを作る |
+| [prometheus-to-clickhouse-cloud](prometheus-to-clickhouse-cloud/) | Prometheus から ClickHouse Cloud へ移行して、同じ PromQL の結果を比べる |

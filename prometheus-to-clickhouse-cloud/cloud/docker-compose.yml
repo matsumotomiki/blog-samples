@@ -1,0 +1,58 @@
+# Prometheus -> ClickHouse Cloud migration test bed.
+# ClickHouse runs in ClickHouse Cloud; only the app, Prometheus and Grafana run locally.
+#   cloud/gen.sh && docker compose -f cloud/docker-compose.yml up -d
+name: promql-cloud
+services:
+  app:
+    build: ../app
+    ports:
+      - "8000:8000"
+
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    volumes:
+      - ./generated/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./generated/secrets:/etc/prometheus/secrets
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+
+  # After the cutover: scrape and forward only, no local storage or query API.
+  #   docker compose -f cloud/docker-compose.yml stop prometheus
+  #   docker compose -f cloud/docker-compose.yml --profile cutover up -d prometheus-agent
+  prometheus-agent:
+    profiles: ["cutover"]
+    image: prom/prometheus:latest
+    command:
+      - --agent
+      - --config.file=/etc/prometheus/agent.yml
+      - --storage.agent.path=/prometheus
+    volumes:
+      - ./generated/agent.yml:/etc/prometheus/agent.yml
+      - ./generated/secrets:/etc/prometheus/secrets
+      - prometheus-agent-data:/prometheus
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana:latest
+    env_file: .env.cloud
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+      - ../grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml
+      - ../grafana/dashboards:/var/lib/grafana/dashboards
+    ports:
+      - "3000:3000"
+
+volumes:
+  prometheus-data:
+  prometheus-agent-data:
