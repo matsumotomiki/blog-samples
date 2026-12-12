@@ -57,8 +57,8 @@ absent(nonexistent_metric)
 clamp_max(job_queue_length, 10)
 round(sum by (path) (rate(http_requests_total[5m])), 0.1)
 timestamp(up)
+count_over_time(job_queue_length[5m])
 
 # not in the documented support list — expected to differ or fail
 sort_desc(sum by (path) (rate(http_requests_total[5m])))
-double_exponential_smoothing(job_queue_length[5m], 0.5, 0.5)
 histogram_fraction(0, 0.1, rate(http_request_duration_seconds_bucket[5m]))
