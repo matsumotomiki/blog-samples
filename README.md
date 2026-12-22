@@ -12,3 +12,4 @@
 | [prometheus-to-clickhouse-cloud](prometheus-to-clickhouse-cloud/) | Prometheus から ClickHouse Cloud へ移行して、同じ PromQL の結果を比べる |
 | [clickhouse-agents-rag-search](clickhouse-agents-rag-search/) | エージェントに ClickHouse のデータを RAG 検索させる 3 つの方法を試す |
 | [clickhouse-observability-access-control](clickhouse-observability-access-control/) | ClickHouse Observability でメンバーに見せる画面をロールで絞る |
+| [clickhouse-cloud-query-log-archive](clickhouse-cloud-query-log-archive/) | ClickHouse Cloud のクエリ履歴を Materialized View で長期保存する |
